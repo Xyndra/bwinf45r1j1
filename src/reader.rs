@@ -2,6 +2,8 @@ use std::fs::read;
 
 #[derive(Debug)]
 pub struct InputData {
+    /// Pizza radius from line 1 of the input file.
+    pub radius: f64,
     pub toppings_a: Vec<InputTopping>,
     pub toppings_b: Vec<InputTopping>,
 }
@@ -10,18 +12,27 @@ pub type Point = (f64, f64);
 pub type InputTopping = Vec<Point>;
 
 pub fn read_input(file_path: &str) -> InputData {
-    let file = read(file_path).expect("Datei konnte nicht gelesen werden");
+    let file = read(file_path).expect(&format!(
+        "Datei konnte nicht gelesen werden: {:?}",
+        file_path
+    ));
     let lines: Vec<String> = String::from_utf8(file)
         .expect("Datei konnte nicht in UTF-8 konvertiert werden")
         .lines()
         .map(|line| line.to_string())
         .collect();
-    let mut line = 1; // the radius is irrelevant
+    let mut line = 0;
+    let radius: f64 = lines[line]
+        .trim()
+        .parse()
+        .expect("Pizza-Radius konnte nicht geparst werden");
+    line += 1;
     let (toppings_a, new_line) = parse_toppings(line, &lines);
     line = new_line;
     let (toppings_b, _) = parse_toppings(line, &lines);
     // Implement the logic to read the input data from the file
     InputData {
+        radius,
         toppings_a,
         toppings_b,
     }
@@ -30,6 +41,7 @@ pub fn read_input(file_path: &str) -> InputData {
 fn parse_toppings(line: usize, lines: &Vec<String>) -> (Vec<InputTopping>, usize) {
     let mut line = line;
     let topping_count: usize = lines[line]
+        .trim()
         .parse()
         .expect("Anzahl der Toppings A konnte nicht geparst werden");
     line += 1;
