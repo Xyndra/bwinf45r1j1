@@ -93,9 +93,9 @@ checksum = "be1e0bca6c3637f992fc1cc7cbc52a78c1ef6db076dbf1059c4323d6a2048376"
 
 [[package]]
 name = "dgs"
-version = "0.1.0"
+version = "0.1.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "24c2ade25db76b7e8edaec28eb8cf6ec09c0e63398b8f2d006d30d50db21cb44"
+checksum = "d7caf4a619e7a8c12d69a56e361ffec82a40082a383df7cfbe4fada1cc58092b"
 dependencies = [
  "dgs-macros",
  "resvg",
@@ -104,9 +104,9 @@ dependencies = [
 
 [[package]]
 name = "dgs-macros"
-version = "0.1.0"
+version = "0.1.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f295e1b8a6b234583846f2373fc6bdaf64f0cb4114e109020fb32b22767b399b"
+checksum = "d180a8824c181cdf81db0796ac0ab0d23a1bc97520867ef6aad01021b2aec417"
 dependencies = [
  "proc-macro2",
  "quote",

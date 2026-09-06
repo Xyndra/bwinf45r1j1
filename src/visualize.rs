@@ -33,7 +33,7 @@ use std::io;
 use std::path::Path;
 
 use dgs::{PointRef, Scene, SemicircleDir, Viewport};
-use dgs::{circle, color, line, point, point_at, polygon, semicircle};
+use dgs::{circle, color, eq, point, point_at, polygon, semicircle};
 
 use crate::reader::InputTopping;
 
@@ -104,15 +104,12 @@ fn push_sector(
 
 /// Push one cut-candidate ray from the centre to the canvas edge,
 /// mirroring `cut-lines()` in `visualize.typ`.
-fn push_cut_ray(scene: Scene, angle: f64, half: f64, stroke_color: &str, stroke: f64) -> Scene {
+fn push_cut_ray(scene: Scene, angle: f64, stroke_color: &str, stroke: f64) -> Scene {
     if !angle.is_finite() {
         return scene;
     }
-    let c = angle.cos();
-    let s = angle.sin();
-    let t = half / c.abs().max(s.abs()).max(1e-12);
     scene.push(
-        line((0.0, 0.0), (t * c, t * s))
+        eq(&format!("tan({angle})*x"))
             .with_color(color(stroke_color))
             .with_stroke(stroke),
     )
@@ -190,20 +187,13 @@ pub fn build_scene(
 
     // Candidate cuts as rays (same as `cut-lines()` in visualize.typ).
     for &angle in cuts {
-        scene = push_cut_ray(scene, angle, half, "yellow", 1.0);
+        scene = push_cut_ray(scene, angle, "yellow", 1.0);
     }
 
     // Verified solution as a full diameter on top, so it stands out from
     // the candidate rays.
     if let Some(angle) = solution.filter(|a| a.is_finite()) {
-        let c = angle.cos();
-        let s = angle.sin();
-        let t = half / c.abs().max(s.abs()).max(1e-12);
-        scene = scene.push(
-            line((-t * c, -t * s), (t * c, t * s))
-                .with_color(color("orange"))
-                .with_stroke(3.0),
-        );
+        scene = push_cut_ray(scene, angle, "orange", 3.0)
     }
 
     // Topping polygons on top (same order as visualize.typ).

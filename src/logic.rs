@@ -93,35 +93,39 @@ pub fn compute_free(segments_a: Segments, segments_b: Segments) -> Segments {
 }
 
 fn angle_in_span(span: &Span, angle: &f64) -> bool {
-    span.0 + EPS < (*angle) && *angle < span.1 - EPS
-}
-
-// Circular midpoint of two nearby angles (seam-aware).
-fn mid_angle(a: f64, b: f64) -> f64 {
-    let m = (a + b) / 2.0;
-    if (a - b).abs() > PI {
-        (m + TAU).rem_euclid(TAU) - PI
+    if span.0 <= span.1 {
+        span.0 + EPS < (*angle) && *angle < span.1 - EPS
     } else {
-        m
+        // wrapping span: inside if beyond start OR before end
+        span.0 + EPS < (*angle) || *angle < span.1 - EPS
     }
 }
 
 pub fn compute_angles(segments: Segments) -> Vec<f64> {
     let mut angles: Vec<f64> = vec![];
+    // collect and check between all relevant points
+    let mut relevant: Vec<f64> = vec![];
     for (start, end) in segments.iter() {
-        // check if any segment contains it's oposite
-        // (=> +PI wrapped around)
-        let angle_1 = (start + TAU).rem_euclid(TAU) - PI;
-        let angle_2 = (end + TAU).rem_euclid(TAU) - PI;
-        for segment in segments.iter() {
-            let a1_in = angle_in_span(segment, &angle_1);
-            let a2_in = angle_in_span(segment, &angle_2);
-            if a1_in && a2_in {
-                angles.push(mid_angle(angle_1, angle_2));
-            } else if a1_in {
-                angles.push(mid_angle(angle_1, segment.1));
-            } else if a2_in {
-                angles.push(mid_angle(segment.0, angle_2));
+        for &a in [start, end].iter() {
+            relevant.push((*a).rem_euclid(TAU));
+            relevant.push(((*a) + PI).rem_euclid(TAU));
+        }
+    }
+    relevant.sort_by(|a, b| a.partial_cmp(b).unwrap());
+    relevant.dedup();
+    for i in 0..relevant.len() {
+        let cur = relevant[i];
+        let nxt = relevant[(i + 1) % relevant.len()];
+        let mid = (cur + nxt) / 2.0;
+        let mid_norm = mid.rem_euclid(PI);
+        let opp_mid_norm = mid_norm - PI;
+        if segments.iter().any(|s| angle_in_span(s, &mid_norm))
+            && segments.iter().any(|s| angle_in_span(s, &opp_mid_norm))
+        {
+            if mid == mid_norm {
+                angles.push(mid_norm);
+            } else {
+                angles.push(opp_mid_norm);
             }
         }
     }
@@ -132,26 +136,26 @@ pub fn compute_angles(segments: Segments) -> Vec<f64> {
 
 pub fn verify_angle(angle: f64, segments_a: &Segments, segments_b: &Segments) -> bool {
     // check if either side is always > angle or < angle - PI
-    let span_out_1 = (-PI, angle - PI);
-    let span_out_2 = (angle, PI);
-    let mut side_a_out = false;
-    let mut side_b_out = false;
+    let opp = (angle + TAU).rem_euclid(TAU) - PI;
+    let span_in = if opp < angle {
+        (opp, angle)
+    } else {
+        (angle, opp)
+    };
+    let mut side_a_in = false;
+    let mut side_b_in = false;
     for (start, end) in segments_a {
-        if (angle_in_span(&span_out_1, start) || angle_in_span(&span_out_2, start))
-            && (angle_in_span(&span_out_1, end) || angle_in_span(&span_out_2, end))
-        {
-            side_a_out = true;
+        if angle_in_span(&span_in, start) && angle_in_span(&span_in, end) {
+            side_a_in = true;
             break;
         }
     }
     for (start, end) in segments_b {
-        if (angle_in_span(&span_out_1, start) || angle_in_span(&span_out_2, start))
-            && (angle_in_span(&span_out_1, end) || angle_in_span(&span_out_2, end))
-        {
-            side_b_out = true;
+        if angle_in_span(&span_in, start) && angle_in_span(&span_in, end) {
+            side_b_in = true;
             break;
         }
     }
 
-    return side_a_out ^ side_b_out;
+    return side_a_in ^ side_b_in;
 }

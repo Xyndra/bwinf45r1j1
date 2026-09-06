@@ -19,8 +19,7 @@ Anschließend wird eine Winkelspanne berechnet.
 
 Wenn man diese Winkelspannen miteinander kombiniert und invertiert, kann man alle unbelegten Spannen der Pizza berechenen.
 
-Bei zwei gegenüberliegenden (entlang des Ursprungs) unbelegten Spannen, kann man die Pizza dort in zwei Hälften teilen. Diese finde ich durch eine Rotation aller negativen Winkel um 180°, wonach man Überschneidung
-berechnen kann. Sollte eine Spanne sowohl in der positiven als auch in der negativen Hälfte liegen, kann man einfach die Spanne in zwei Teile aufteilen.
+Bei zwei gegenüberliegenden (entlang des Ursprungs) unbelegten Spannen, kann man die Pizza dort in zwei Hälften teilen.
 
 Sollte es keine zwei überlappenden Spannen geben, kann man die Pizza nicht in zwei Hälften teilen.
 

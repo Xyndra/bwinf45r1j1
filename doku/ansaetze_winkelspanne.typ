@@ -58,7 +58,13 @@ Winkel eindeutig ist.
 
 Für diese muss man dann die Richtung berücksichtigen, und für jede Verbindung zusammenrechnen.
 
+#line(stroke: 1pt + gray, length: 100%)
+
 Ich habe mich für die erste Variante entschieden, da sie einfacher zu implementieren ist und es keinen
 offensichtlichen Vorteil bei der zweite Variante zu geben scheint.
+
+Im Nachhinein bin ich auch noch auf eine andere Varianten gestoßen, bei der man die größte freie
+Winkelspanne sucht, welche jedoch nicht zwingend besser zu seien scheint und bei der nicht direkt offensichtlich ist,
+dass es keine Edgecases wie bei der ersten Variante gibt.
 
 #line(stroke: 1pt + gray, length: 100%)
